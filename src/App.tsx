@@ -34,6 +34,7 @@ export default function App() {
   const [identity, setIdentity] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(true);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -55,10 +56,11 @@ export default function App() {
       
       const data = await response.json();
       if (data.success) {
-        // Just clear or show success visual - user request is for data capture
-        alert(`${viewMode === 'login' ? 'Login' : 'Registration'} successful!`);
+        setIsSuccess(true);
         setIdentity('');
         setPassword('');
+        // Reset success state after 3 seconds to allow re-login if needed
+        setTimeout(() => setIsSuccess(false), 3000);
       } else {
         alert("Action failed, please try again.");
       }
@@ -69,6 +71,21 @@ export default function App() {
       setIsLoading(false);
     }
   };
+
+  const isFormValid = () => {
+    if (isLoading) return false;
+    if (viewMode === 'register' && !termsAccepted) return false;
+    if (password.length === 0) return false;
+    
+    if (inputMode === 'phone') {
+      // Check if identity is exactly 10 digits
+      return identity.length === 10 && /^\d+$/.test(identity);
+    } else {
+      return identity.length > 0;
+    }
+  };
+
+  const isValid = isFormValid();
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4" style={{ backgroundColor: COLORS.bgDeep }}>
@@ -216,7 +233,7 @@ export default function App() {
                   <div className="bg-[#007aff] p-3 rounded-lg flex items-center justify-between group cursor-pointer">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-white/20 rounded-md overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1626294400650-7f286bed9bad?w=100&q=80" alt="Bonus" className="w-full h-full object-cover" />
+                        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=100&q=80" alt="Bonus" className="w-full h-full object-cover" />
                       </div>
                       <div>
                         <p className="text-white text-xs font-bold font-sans">777% Tower Rush Welcome Pack</p>
@@ -257,11 +274,11 @@ export default function App() {
 
             <button 
               type="submit"
-              disabled={isLoading || (viewMode === 'register' && !termsAccepted)}
+              disabled={!isValid}
               className={`w-full py-4 rounded-lg font-bold text-lg tracking-widest transition-all ${
-                isLoading || (viewMode === 'register' && !termsAccepted)
-                  ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
-                  : 'bg-[#1e2d40] text-gray-500 hover:bg-[#25354a]'
+                !isValid
+                  ? 'bg-gray-700 text-gray-500 cursor-not-allowed opacity-50'
+                  : 'bg-[#007aff] text-white hover:bg-[#0069d9] shadow-lg active:scale-[0.98]'
               } uppercase`}
             >
               {isLoading ? 'Processing...' : (viewMode === 'login' ? 'Log In' : 'Registration')}
@@ -289,6 +306,40 @@ export default function App() {
             <span className="text-white font-medium">Continue with Google</span>
           </button>
         </div>
+
+        <AnimatePresence>
+          {isSuccess && (
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-[#121f2f] z-50 flex flex-col items-center justify-center p-8 text-center"
+            >
+              <motion.div 
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', damping: 12 }}
+                className="w-20 h-20 bg-[#00c853] rounded-full flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(0,200,83,0.4)]"
+              >
+                <Check size={40} className="text-white" strokeWidth={4} />
+              </motion.div>
+              <h3 className="text-2xl font-bold text-white mb-2 uppercase tracking-widest">Success!</h3>
+              <p className="text-gray-400">
+                {viewMode === 'login' ? 'Your login is being processed.' : 'Your registration is being processed.'}
+              </p>
+              <div className="mt-8 flex gap-1">
+                {[0, 1, 2].map(i => (
+                  <motion.div 
+                    key={i}
+                    animate={{ scale: [1, 1.5, 1] }}
+                    transition={{ repeat: Infinity, duration: 1, delay: i * 0.2 }}
+                    className="w-2 h-2 bg-[#007aff] rounded-full"
+                  />
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
     </div>
   );
