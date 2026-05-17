@@ -1,0 +1,8 @@
+{
+  "name": "4rabet Login & Reg Replica",
+  "description": "A high-fidelity replica of the 4rabet login and registration interface with Telegram integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
